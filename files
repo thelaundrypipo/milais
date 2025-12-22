@@ -1,0 +1,59 @@
+// app/catalogue/page.tsx
+import React from 'react';
+import { Breed } from '@/types';
+import styles from './page.module.css';
+
+interface CataloguePageProps {
+  breeds: Breed[];
+}
+
+const CataloguePage: React.FC<CataloguePageProps> = ({ breeds }) => {
+  return (
+    <div className={styles.container}>
+      {breeds.map((breed) => (
+        <div key={breed.id} className={styles.card}>
+          <h2 className={styles.title}>{breed.name}</h2>
+          <p className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-extrabold text-milais-orange mb-4 leading-none">
+            {breed.price}
+          </p>
+          {/* rest of code here */}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default CataloguePage;
+
+// app/page.tsx (Home)
+import React from 'react';
+import { Breed } from '@/types';
+import styles from './page.module.css';
+
+interface HomePageProps {
+  featuredBreeds: Breed[];
+}
+
+const HomePage: React.FC<HomePageProps> = ({ featuredBreeds }) => {
+  return (
+    <div className={styles.container}>
+      <section className={styles.featuredBreeds}>
+        <h1 className={styles.sectionTitle}>Featured Breeds</h1>
+        <div className={styles.cards}>
+          {featuredBreeds.map((breed) => (
+            <div key={breed.id} className={styles.card}>
+              <h2 className={styles.title}>{breed.name}</h2>
+              <p className="text-5xl md:text-7xl lg:text-8xl xl:text-9xl font-extrabold text-milais-orange mb-4 leading-none">
+                {breed.price}
+              </p>
+              {/* rest of code here */}
+            </div>
+          ))}
+        </div>
+      </section>
+      {/* rest of code here */}
+    </div>
+  );
+};
+
+export default HomePage;
