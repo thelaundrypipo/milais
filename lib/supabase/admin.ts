@@ -1,22 +1,28 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import { createClient } from "@supabase/supabase-js"
 
-// Server-only Supabase client using the service role key.
-// Do not import this in Client Components.
-let adminClient: SupabaseClient | null = null
-
-export function createAdminClient(): SupabaseClient {
-  if (adminClient) return adminClient
-
+export function createAdminClient() {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-  if (!url) throw new Error("Supabase admin client: SUPABASE_URL/NEXT_PUBLIC_SUPABASE_URL is missing")
-  if (!serviceKey) throw new Error("Supabase admin client: SUPABASE_SERVICE_ROLE_KEY is missing")
+  if (!url || !serviceKey) {
+    console.error("[Supabase Admin] Missing environment variables:", {
+      hasUrl: !!url,
+      hasServiceKey: !!serviceKey,
+    })
+    throw new Error("Missing Supabase environment variables")
+  }
 
-  adminClient = createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch }, // use native fetch in Node 18+/Next.js
+  try {
+    new URL(url)
+  } catch (e) {
+    console.error("[Supabase Admin] Invalid SUPABASE_URL format:", url)
+    throw new Error("Invalid Supabase URL format")
+  }
+
+  return createClient(url, serviceKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
   })
-
-  return adminClient
 }

@@ -3,14 +3,43 @@ import { createAdminClient } from "@/lib/supabase/admin"
 
 const HOME_BANNER_KEY = "home"
 
-// GET /api/home-banner -> returns current banner config (no-store)
 export async function GET() {
   try {
-    const supabase = createAdminClient()
+    let supabase
+    try {
+      supabase = createAdminClient()
+    } catch (clientError) {
+      console.error("[GET /api/home-banner] Failed to create Supabase client:", clientError)
+      // Return fallback data if client creation fails
+      return NextResponse.json(
+        {
+          headline: "Raising Quality from Day One",
+          image_url: "/images/poultry-banner-3.png",
+          active: true,
+        },
+        {
+          status: 200,
+          headers: { "cache-control": "no-store" },
+        },
+      )
+    }
+
     const { data, error } = await supabase.from("home_banners").select("*").eq("key", HOME_BANNER_KEY).maybeSingle()
 
     if (error) {
-      console.error("[GET /api/home-banner] Supabase error:", error)
+      console.error("[GET /api/home-banner] Supabase query error:", error)
+      // Return fallback data on query error
+      return NextResponse.json(
+        {
+          headline: "Raising Quality from Day One",
+          image_url: "/images/poultry-banner-3.png",
+          active: true,
+        },
+        {
+          status: 200,
+          headers: { "cache-control": "no-store" },
+        },
+      )
     }
 
     const payload = data
@@ -25,19 +54,21 @@ export async function GET() {
           active: true,
         }
 
-    return new NextResponse(JSON.stringify(payload), {
+    return NextResponse.json(payload, {
       status: 200,
-      headers: {
-        "content-type": "application/json",
-        "cache-control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-      },
+      headers: { "cache-control": "no-store" },
     })
   } catch (err) {
     console.error("[GET /api/home-banner] Unexpected error:", err)
+    // Return fallback data on any error
     return NextResponse.json(
-      { error: "Failed to load banner" },
       {
-        status: 500,
+        headline: "Raising Quality from Day One",
+        image_url: "/images/poultry-banner-3.png",
+        active: true,
+      },
+      {
+        status: 200,
         headers: { "cache-control": "no-store" },
       },
     )

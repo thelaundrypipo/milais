@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import Image from "next/image"
 import Link from "next/link"
-import { Download, PhoneIcon as Whatsapp, ChevronLeft, ChevronRight } from "lucide-react"
+import { Download, WheatIcon as Whatsapp, ChevronLeft, ChevronRight } from "lucide-react"
 import { useFeaturedChickBreeds } from "@/hooks/use-featured-chick-breeds"
 import { Skeleton } from "@/components/ui/skeleton"
 import HomeBannerSection from "@/components/home-banner-section"
@@ -26,20 +26,6 @@ export default function HomePage() {
   const currentGalleryItems = galleryItems.slice(startIndex, startIndex + itemsPerPage)
 
   const { upcomingBreeds, isLoading: upcomingLoading, isError: upcomingError } = useUpcomingChickBreeds()
-
-  if (!isLoading) {
-    console.log("[HomePage] Featured Breeds data received:", featuredBreeds)
-    if (isError) {
-      console.error("[HomePage] Error fetching featured breeds:", isError)
-    }
-  }
-
-  if (!upcomingLoading) {
-    console.log("[HomePage] Upcoming Breeds data received:", upcomingBreeds)
-    if (upcomingError) {
-      console.error("[HomePage] Error fetching upcoming breeds:", upcomingError)
-    }
-  }
 
   return (
     <div className="flex flex-col min-h-[100dvh] bg-white text-gray-800">
@@ -279,9 +265,17 @@ export default function HomePage() {
                   </Card>
                 ))}
               </div>
+            ) : upcomingError ? (
+              <div className="text-center text-gray-600 py-8">
+                <p className="text-lg">Unable to load upcoming breeds at the moment.</p>
+              </div>
+            ) : upcomingBreeds.length === 0 ? (
+              <div className="text-center text-gray-600 py-8">
+                <p className="text-lg">No upcoming breeds at the moment. Check back soon!</p>
+              </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {upcomingBreeds?.map((breed) => (
+                {upcomingBreeds.map((breed) => (
                   <Card key={breed.id} className="shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
                     <div className="relative w-full h-32 bg-gray-200">
                       <Image
@@ -304,12 +298,6 @@ export default function HomePage() {
                     </CardHeader>
                   </Card>
                 ))}
-              </div>
-            )}
-
-            {!upcomingLoading && (!upcomingBreeds || upcomingBreeds.length === 0) && (
-              <div className="text-center text-gray-600">
-                <p className="text-lg">No upcoming breeds at the moment. Check back soon!</p>
               </div>
             )}
           </div>
