@@ -11,15 +11,15 @@ import HomeBannerSection from "@/components/home-banner-section"
 import { useState } from "react"
 import { AvailabilityBadge } from "@/components/availability-badge"
 import { useBreedGallery } from "@/hooks/use-breed-gallery"
-import { useBanner } from "@/hooks/use-banner" // Added banner hook
-import { useUpcomingChickBreeds } from "@/hooks/use-upcoming-chick-breeds" // Added hook for upcoming breeds
+import { useBanner } from "@/hooks/use-banner"
+import { useUpcomingChickBreeds } from "@/hooks/use-upcoming-chick-breeds"
 
 export default function HomePage() {
   const { featuredBreeds, isLoading, isError } = useFeaturedChickBreeds()
   const { galleryItems, isLoading: galleryLoading, isError: galleryError } = useBreedGallery()
   const { bannerUrl, isLoading: bannerLoading } = useBanner()
   const [currentGalleryPage, setCurrentGalleryPage] = useState(1)
-  const itemsPerPage = 9
+  const itemsPerPage = 6 // Reduced to 6 to match the 2-row look better
   const totalPages = Math.ceil(galleryItems.length / itemsPerPage)
 
   const startIndex = (currentGalleryPage - 1) * itemsPerPage
@@ -308,18 +308,16 @@ export default function HomePage() {
         {/* Gallery Section */}
         <section className="py-16 px-4 md:px-8 bg-milais-cream">
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-4xl font-bold text-center mb-12 text-milais-brown">Breed Gallery</h2>
+            {/* Styled Header */}
+            <div className="flex items-center gap-4 mb-8">
+              <span className="w-8 h-0.5 bg-black inline-block"></span>
+              <h2 className="text-3xl font-normal text-black uppercase tracking-wide">GALLERY</h2>
+            </div>
 
             {galleryLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
-                {Array.from({ length: 9 }).map((_, index) => (
-                  <Card key={index} className="overflow-hidden shadow-lg">
-                    <div className="w-full aspect-square bg-gray-200 animate-pulse" />
-                    <div className="p-4">
-                      <div className="h-4 bg-gray-200 rounded animate-pulse mb-2" />
-                      <div className="h-3 bg-gray-200 rounded animate-pulse w-2/3" />
-                    </div>
-                  </Card>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div key={index} className="h-64 bg-gray-200 rounded-lg animate-pulse" />
                 ))}
               </div>
             ) : galleryError ? (
@@ -332,23 +330,31 @@ export default function HomePage() {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                   {currentGalleryItems.map((item) => (
-                    <Link key={item.id} href={`/breed-gallery/${item.breed_id}`}>
-                      <Card className="overflow-hidden shadow-lg hover:shadow-xl transition-shadow cursor-pointer">
-                        <div className="relative w-full aspect-square bg-gray-200">
-                          <Image
-                            src={item.image_url || "/placeholder.svg"}
-                            alt={item.caption || `${item.breed_name} gallery image`}
-                            fill
-                            className="object-cover transition-transform hover:scale-105"
-                          />
-                        </div>
-                        <div className="p-4">
-                          <h3 className="text-lg font-semibold text-milais-brown mb-1">{item.breed_name}</h3>
-                          {item.caption && <p className="text-gray-600 text-sm">{item.caption}</p>}
-                        </div>
-                      </Card>
+                    <Link
+                      key={item.id}
+                      href={`/breed-gallery/${item.breed_id}`}
+                      className="group relative block h-64 overflow-hidden rounded-lg bg-gray-100 shadow-md hover:shadow-xl transition-all duration-300"
+                    >
+                      <Image
+                        src={item.image_url || "/placeholder.svg"}
+                        alt={item.caption || `${item.breed_name} gallery image`}
+                        fill
+                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                      {/* Gradient Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-90" />
+                      
+                      {/* Text Content */}
+                      <div className="absolute bottom-0 left-0 p-6 w-full">
+                        <h3 className="text-lg font-bold text-white mb-1">{item.breed_name}</h3>
+                        {item.caption && (
+                          <p className="text-sm text-gray-200 line-clamp-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
+                            {item.caption}
+                          </p>
+                        )}
+                      </div>
                     </Link>
                   ))}
                 </div>
@@ -360,7 +366,7 @@ export default function HomePage() {
                       size="sm"
                       onClick={() => setCurrentGalleryPage((prev) => Math.max(prev - 1, 1))}
                       disabled={currentGalleryPage === 1}
-                      className="border-milais-orange text-milais-orange hover:bg-milais-orange hover:text-white"
+                      className="border-milais-orange text-milais-orange hover:bg-milais-orange hover:text-white bg-transparent"
                     >
                       <ChevronLeft className="h-4 w-4 mr-1" />
                       Previous
@@ -375,7 +381,7 @@ export default function HomePage() {
                           className={
                             currentGalleryPage === page
                               ? "bg-milais-orange hover:bg-milais-orange/90 text-white"
-                              : "border-milais-orange text-milais-orange hover:bg-milais-orange hover:text-white"
+                              : "border-milais-orange text-milais-orange hover:bg-milais-orange hover:text-white bg-transparent"
                           }
                         >
                           {page}
@@ -387,7 +393,7 @@ export default function HomePage() {
                       size="sm"
                       onClick={() => setCurrentGalleryPage((prev) => Math.min(prev + 1, totalPages))}
                       disabled={currentGalleryPage === totalPages}
-                      className="border-milais-orange text-milais-orange hover:bg-milais-orange hover:text-white"
+                      className="border-milais-orange text-milais-orange hover:bg-milais-orange hover:text-white bg-transparent"
                     >
                       Next
                       <ChevronRight className="h-4 w-4 ml-1" />
