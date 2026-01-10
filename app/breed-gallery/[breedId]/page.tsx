@@ -67,7 +67,7 @@ export default async function BreedGalleryPage({ params }: BreedGalleryPageProps
             Home
           </Link>
           <Link href="/catalogue" className="hover:text-milais-orange">
-            Catalogue
+            Shop
           </Link>
         </nav>
       </header>

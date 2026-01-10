@@ -19,7 +19,7 @@ export default function HomePage() {
   const { galleryItems, isLoading: galleryLoading, isError: galleryError } = useBreedGallery()
   const { bannerUrl, isLoading: bannerLoading } = useBanner()
   const [currentGalleryPage, setCurrentGalleryPage] = useState(1)
-  const itemsPerPage = 6 // Reduced to 6 to match the 2-row look better
+  const itemsPerPage = 6
   const totalPages = Math.ceil(galleryItems.length / itemsPerPage)
 
   const startIndex = (currentGalleryPage - 1) * itemsPerPage
@@ -45,7 +45,7 @@ export default function HomePage() {
             Home
           </Link>
           <Link href="/catalogue" className="hover:text-milais-orange">
-            Catalogue
+            Shop
           </Link>
           <Link href="/dashboard" className="hover:text-milais-orange">
             Dashboard
@@ -113,7 +113,7 @@ export default function HomePage() {
                   size="lg"
                   className="bg-milais-orange hover:bg-milais-orange/90 text-white px-8 py-4 text-lg rounded-full"
                 >
-                  <Link href="/catalogue">View Our Catalogue</Link>
+                  <Link href="/catalogue">View Our Shop</Link>
                 </Button>
                 <Button
                   asChild
@@ -504,7 +504,7 @@ export default function HomePage() {
                 </li>
                 <li>
                   <Link href="/catalogue" className="hover:text-milais-orange transition-colors">
-                    Catalogue
+                    Shop
                   </Link>
                 </li>
                 <li>

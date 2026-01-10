@@ -67,7 +67,7 @@ export default function BreedDetailPage({ params }: { params: { slug: string } }
           <Button asChild>
             <Link href="/catalogue">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Catalogue
+              Back to Shop
             </Link>
           </Button>
         </div>
@@ -81,7 +81,7 @@ export default function BreedDetailPage({ params }: { params: { slug: string } }
         <Button asChild variant="outline" className="mb-6 bg-transparent">
           <Link href="/catalogue">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Catalogue
+            Back to Shop
           </Link>
         </Button>
 
