@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { use, useEffect, useState } from "react"
 import Link from "next/link"
 import { useChickBreedBySlug } from "@/hooks/use-chick-breed-by-slug"
 import { Button } from "@/components/ui/button"
@@ -8,8 +8,9 @@ import { ArrowLeft } from "lucide-react"
 
 type GalleryItem = { url: string; path: string; name?: string }
 
-export default function BreedPhotosPage({ params }: { params: { slug: string } }) {
-  const { breed, isLoading, isError } = useChickBreedBySlug(params.slug)
+export default function BreedPhotosPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params)
+  const { breed, isLoading, isError } = useChickBreedBySlug(slug)
   const [items, setItems] = useState<GalleryItem[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -50,7 +51,7 @@ export default function BreedPhotosPage({ params }: { params: { slug: string } }
     return (
       <div className="min-h-screen container mx-auto px-4 py-8">
         <Button asChild variant="outline" className="mb-6 bg-transparent">
-          <Link href={`/breed/${params.slug}`}>
+          <Link href={`/breed/${slug}`}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Breed
           </Link>
@@ -67,7 +68,7 @@ export default function BreedPhotosPage({ params }: { params: { slug: string } }
     <div className="min-h-screen bg-white">
       <div className="container mx-auto px-4 py-8">
         <Button asChild variant="outline" className="mb-6 bg-transparent">
-          <Link href={`/breed/${params.slug}`}>
+          <Link href={`/breed/${slug}`}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Breed
           </Link>

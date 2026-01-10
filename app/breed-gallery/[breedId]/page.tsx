@@ -7,9 +7,9 @@ import { Card } from "@/components/ui/card"
 import { createAdminClient } from "@/lib/supabase/admin"
 
 interface BreedGalleryPageProps {
-  params: {
+  params: Promise<{
     breedId: string
-  }
+  }>
 }
 
 async function getBreedGalleryImages(breedId: string) {
@@ -43,7 +43,8 @@ async function getBreedInfo(breedId: string) {
 }
 
 export default async function BreedGalleryPage({ params }: BreedGalleryPageProps) {
-  const [images, breed] = await Promise.all([getBreedGalleryImages(params.breedId), getBreedInfo(params.breedId)])
+  const { breedId } = await params
+  const [images, breed] = await Promise.all([getBreedGalleryImages(breedId), getBreedInfo(breedId)])
 
   if (!breed) {
     notFound()

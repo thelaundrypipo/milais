@@ -1,5 +1,6 @@
 "use client"
 
+import { use } from "react"
 import { useChickBreedBySlug } from "@/hooks/use-chick-breed-by-slug"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -52,8 +53,9 @@ function BreedDetailLoading() {
   )
 }
 
-export default function BreedDetailPage({ params }: { params: { slug: string } }) {
-  const { breed, isLoading, isError } = useChickBreedBySlug(params.slug)
+export default function BreedDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params)
+  const { breed, isLoading, isError } = useChickBreedBySlug(slug)
   const { addItem, setIsOpen, totalItems } = useCart()
 
   const handleAddToCart = () => {

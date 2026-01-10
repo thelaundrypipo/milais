@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { use, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
@@ -59,10 +59,11 @@ function EditBreedLoading() {
   )
 }
 
-export default function EditBreedPage({ params }: { params: { id: string } }) {
+export default function EditBreedPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const router = useRouter()
   const { toast } = useToast()
-  const { breed, isLoading, isError } = useChickBreedById(params.id)
+  const { breed, isLoading, isError } = useChickBreedById(id)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [imageUrl, setImageUrl] = useState("")
 
@@ -76,7 +77,7 @@ export default function EditBreedPage({ params }: { params: { id: string } }) {
     setIsSubmitting(true)
     try {
       // Required ID for update
-      formData.set("id", params.id)
+      formData.set("id", id)
 
       // Image handling
       if (imageUrl) {
@@ -166,7 +167,7 @@ export default function EditBreedPage({ params }: { params: { id: string } }) {
             <div className="space-y-2">
               <Label>Primary Image</Label>
               <BreedImageSelector
-                breedId={params.id}
+                breedId={id}
                 value={imageUrl || breed.image || ""}
                 onChange={(url) => setImageUrl(url)}
                 label="Primary Image"
@@ -236,7 +237,7 @@ export default function EditBreedPage({ params }: { params: { id: string } }) {
       </Card>
 
       <AvailabilityStatusManager
-        breedId={params.id}
+        breedId={id}
         currentStatus={breed.availability_status}
         currentDate={breed.available_date}
         currentDays={breed.days_until_ready}
