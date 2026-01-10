@@ -7,9 +7,9 @@ export function useFeaturedChickBreeds() {
   const { data, error, isLoading, mutate } = useSWR<ChickBreed[]>("/api/chick-breeds/featured", fetcher)
 
   return {
-    featuredBreeds: data,
+    featuredBreeds: Array.isArray(data) ? data : [],
     isLoading,
-    isError: error,
+    isError: error || (data && !Array.isArray(data)),
     mutate, // Allows manual revalidation
   }
 }
