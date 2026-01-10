@@ -15,17 +15,17 @@ export default function CataloguePage() {
   if (isLoading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center p-4">
-        <h1 className="text-4xl font-bold mb-8 text-milais-brown">Our Catalogue</h1>
+        <h1 className="text-4xl font-bold mb-8 text-milais-brown">Shop</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto w-full">
           {Array.from({ length: 6 }).map((_, index) => (
-            <Card key={index} className="flex flex-col items-center text-center p-6 shadow-lg">
-              <Skeleton className="rounded-full mb-4 w-48 h-48" />
-              <CardHeader>
-                <Skeleton className="h-6 w-3/4 mb-2" />
+            <Card key={index} className="flex flex-col items-center text-center border-none shadow-none bg-transparent">
+              <Skeleton className="rounded-lg mb-4 w-full aspect-square" />
+              <CardHeader className="w-full px-0">
+                <Skeleton className="h-6 w-3/4 mx-auto mb-2" />
               </CardHeader>
-              <CardContent>
+              <CardContent className="w-full px-0">
                 <Skeleton className="h-4 w-full mb-4" />
-                <Skeleton className="h-10 w-24" />
+                <Skeleton className="h-10 w-24 mx-auto" />
               </CardContent>
             </Card>
           ))}
@@ -37,7 +37,7 @@ export default function CataloguePage() {
   if (isError) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center p-4 text-red-600">
-        <h1 className="text-4xl font-bold mb-8 text-milais-brown">Error Loading Catalogue</h1>
+        <h1 className="text-4xl font-bold mb-8 text-milais-brown">Error Loading Shop</h1>
         <p>There was an error fetching the chick breeds. Please try again later.</p>
       </div>
     )
@@ -46,7 +46,7 @@ export default function CataloguePage() {
   if (!chickBreeds || chickBreeds.length === 0) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center p-4">
-        <h1 className="text-4xl font-bold mb-8 text-milais-brown">Our Catalogue</h1>
+        <h1 className="text-4xl font-bold mb-8 text-milais-brown">Shop</h1>
         <p className="text-lg text-gray-700">No chick breeds found at the moment. Please check back later!</p>
       </div>
     )
@@ -70,7 +70,7 @@ export default function CataloguePage() {
             Home
           </Link>
           <Link href="/catalogue" className="hover:text-milais-orange">
-            Catalogue
+            Shop
           </Link>
           <Link href="/dashboard" className="hover:text-milais-orange">
             Dashboard
@@ -106,17 +106,20 @@ export default function CataloguePage() {
       </header>
 
       <main className="flex-1 py-12 px-4 md:px-8 bg-milais-cream">
-        <h1 className="text-4xl font-bold text-center mb-10 text-milais-brown">Our Catalogue</h1>
+        <h1 className="text-4xl font-bold text-center mb-10 text-milais-brown">Shop</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {chickBreeds.map((breed) => (
-            <Card key={breed.id} className="flex flex-col items-center text-center p-6 shadow-lg">
-              <div className="relative w-64 h-64 mb-4">
+            <Card
+              key={breed.id}
+              className="flex flex-col items-center text-center border-none shadow-none bg-transparent"
+            >
+              <div className="relative w-full aspect-square mb-4 bg-gray-200 rounded-lg overflow-hidden">
                 <Image
                   src={breed.image || "/placeholder.svg?height=1080&width=1080&text=No Image"}
                   alt={breed.name}
                   fill
-                  className="object-cover rounded-lg"
-                  sizes="256px"
+                  className="object-cover transition-transform hover:scale-105 duration-300"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                 />
                 {breed.availability_status && breed.availability_status !== "not_available" && (
                   <div className="absolute top-2 right-2">
@@ -124,11 +127,11 @@ export default function CataloguePage() {
                   </div>
                 )}
               </div>
-              <CardHeader>
+              <CardHeader className="p-0 mb-2">
                 <CardTitle className="text-2xl font-semibold text-milais-brown">{breed.name}</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-gray-700 mb-4">{breed.short_description}</p>
+              <CardContent className="p-0 w-full">
+                <p className="text-gray-700 mb-4 line-clamp-2">{breed.short_description}</p>
                 <p className="text-lg font-bold text-milais-orange mb-4">{breed.price}</p>
                 <div className="flex flex-col sm:flex-row gap-2 justify-center">
                   <Link href={`/breed/${breed.name.toLowerCase().replace(/\s+/g, "-")}`} passHref>
@@ -182,7 +185,7 @@ export default function CataloguePage() {
                 </li>
                 <li>
                   <Link href="/catalogue" className="hover:text-milais-orange transition-colors">
-                    Catalogue
+                    Shop
                   </Link>
                 </li>
                 <li>
