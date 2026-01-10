@@ -52,28 +52,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, isInitialized])
 
   const addItem = (newItem: Omit<CartItem, "quantity">) => {
-    setItems((currentItems) => {
-      const existingItem = currentItems.find((item) => item.id === newItem.id)
+    // Check existence using the current state directly to decide on side effects
+    const existingItemIndex = items.findIndex((item) => item.id === newItem.id)
+
+    if (existingItemIndex > -1) {
+      // Item exists, just update quantity
+      setItems((currentItems) => {
+        const updatedItems = [...currentItems]
+        const existingItem = updatedItems[existingItemIndex]
+        updatedItems[existingItemIndex] = {
+          ...existingItem,
+          quantity: existingItem.quantity + 1,
+        }
+        return updatedItems
+      })
       
-      if (existingItem) {
-        toast({
-          title: "Cart updated",
-          description: `Increased quantity of ${newItem.name}`,
-        })
-        return currentItems.map((item) =>
-          item.id === newItem.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        )
-      }
+      toast({
+        title: "Cart updated",
+        description: `Increased quantity of ${newItem.name}`,
+      })
+    } else {
+      // New item, add to list
+      setItems((currentItems) => [...currentItems, { ...newItem, quantity: 1 }])
       
       toast({
         title: "Added to cart",
         description: `${newItem.name} added to your cart`,
       })
-      setIsOpen(true) // Open cart when adding new item
-      return [...currentItems, { ...newItem, quantity: 1 }]
-    })
+      setIsOpen(true) // Open cart sidebar
+    }
   }
 
   const removeItem = (id: string) => {
