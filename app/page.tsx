@@ -204,13 +204,13 @@ export default function HomePage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {featuredBreeds?.map((breed) => (
-                  <Card key={breed.id} className="shadow-lg overflow-hidden">
-                    <div className="relative w-full aspect-square bg-gray-200">
+                  <Card key={breed.id} className="border-none shadow-none overflow-hidden bg-transparent">
+                    <div className="relative w-full aspect-square bg-gray-200 rounded-lg">
                       <Image
                         src={breed.image || "/placeholder.svg?height=1080&width=1080&text=No Image"}
                         alt={breed.name}
                         fill
-                        className="object-cover"
+                        className="object-cover rounded-lg"
                       />
                       {breed.availability_status && breed.availability_status !== "not_available" && (
                         <div className="absolute top-2 right-2">
@@ -221,11 +221,11 @@ export default function HomePage() {
                         </div>
                       )}
                     </div>
-                    <CardHeader>
+                    <CardHeader className="px-0 pt-4">
                       <CardTitle className="text-xl font-semibold text-milais-brown">{breed.name}</CardTitle>
                       <CardDescription className="text-gray-600">{breed.short_description}</CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="px-0 pb-2">
                       <p className="text-lg font-bold text-milais-orange mb-4">{breed.price}</p>
                       <Button asChild className="w-full bg-milais-orange hover:bg-milais-orange/90 text-white">
                         <Link href={`/breed/${breed.name.toLowerCase().replace(/\s+/g, "-")}`}>Learn More</Link>
@@ -276,13 +276,13 @@ export default function HomePage() {
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {upcomingBreeds.map((breed) => (
-                  <Card key={breed.id} className="shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
-                    <div className="relative w-full h-32 bg-gray-200">
+                  <Card key={breed.id} className="border-none shadow-none overflow-hidden bg-transparent">
+                    <div className="relative w-full h-32 bg-gray-200 rounded-lg">
                       <Image
                         src={breed.image || "/placeholder.svg?height=400&width=400&text=No Image"}
                         alt={breed.name}
                         fill
-                        className="object-cover"
+                        className="object-cover rounded-lg"
                       />
                       <div className="absolute top-2 right-2">
                         <AvailabilityBadge
@@ -292,7 +292,7 @@ export default function HomePage() {
                         />
                       </div>
                     </div>
-                    <CardHeader className="pb-2">
+                    <CardHeader className="pb-2 px-0 pt-2">
                       <CardTitle className="text-lg font-semibold text-milais-brown">{breed.name}</CardTitle>
                       <p className="text-sm font-bold text-milais-orange">{breed.price}</p>
                     </CardHeader>
