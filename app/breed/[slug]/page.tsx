@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, PhoneIcon as Whatsapp } from "lucide-react"
+import { ArrowLeft, PhoneIcon as Whatsapp, Plus, ShoppingCart } from "lucide-react"
+import { useCart } from "@/contexts/cart-context"
 
 function BreedDetailLoading() {
   return (
@@ -53,6 +54,18 @@ function BreedDetailLoading() {
 
 export default function BreedDetailPage({ params }: { params: { slug: string } }) {
   const { breed, isLoading, isError } = useChickBreedBySlug(params.slug)
+  const { addItem, setIsOpen, totalItems } = useCart()
+
+  const handleAddToCart = () => {
+    if (!breed) return
+    const price = Number(breed.price.replace(/[^0-9.]/g, "")) || 0
+    addItem({
+      id: breed.id,
+      name: breed.name,
+      price: price,
+      image: breed.image,
+    })
+  }
 
   if (isLoading) {
     return <BreedDetailLoading />
@@ -65,7 +78,7 @@ export default function BreedDetailPage({ params }: { params: { slug: string } }
           <h1 className="text-4xl font-bold text-red-600 mb-4">Breed Not Found</h1>
           <p className="text-gray-600 mb-6">The breed you're looking for doesn't exist.</p>
           <Button asChild>
-            <Link href="/catalogue">
+            <Link href="/">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Shop
             </Link>
@@ -77,9 +90,37 @@ export default function BreedDetailPage({ params }: { params: { slug: string } }
 
   return (
     <div className="min-h-screen bg-white">
+      {/* Header */}
+      <header className="container mx-auto px-4 py-4 flex justify-between items-center bg-white text-black border-b border-gray-100 sticky top-0 z-40">
+        <Link href="/" className="text-2xl font-bold text-milais-brown">
+          <Image
+            src="/images/milais-poultry-logo.png"
+            alt="Milais Poultry Pure Breeds Logo"
+            width={150}
+            height={40}
+            className="h-auto"
+          />
+        </Link>
+        <div className="flex items-center gap-4">
+          <Button 
+            variant="outline" 
+            size="icon" 
+            className="relative"
+            onClick={() => setIsOpen(true)}
+          >
+            <ShoppingCart className="h-5 w-5" />
+            {totalItems > 0 && (
+              <span className="absolute -top-2 -right-2 bg-milais-orange text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                {totalItems}
+              </span>
+            )}
+          </Button>
+        </div>
+      </header>
+
       <div className="container mx-auto px-4 py-8">
         <Button asChild variant="outline" className="mb-6 bg-transparent">
-          <Link href="/catalogue">
+          <Link href="/">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Shop
           </Link>
@@ -104,11 +145,9 @@ export default function BreedDetailPage({ params }: { params: { slug: string } }
             <p className="text-gray-600">{breed.long_description}</p>
 
             <div className="flex flex-wrap gap-3 mt-6">
-              <Button asChild size="lg" className="bg-milais-orange hover:bg-milais-orange/90 text-white">
-                <a href="https://wa.me/263777057838" target="_blank" rel="noopener noreferrer">
-                  <Whatsapp className="mr-2 h-5 w-5" />
-                  Order Now
-                </a>
+              <Button size="lg" className="bg-milais-orange hover:bg-milais-orange/90 text-white" onClick={handleAddToCart}>
+                <Plus className="mr-2 h-5 w-5" />
+                Add to Cart
               </Button>
 
               <Button asChild variant="outline" size="lg" className="text-xs bg-transparent">

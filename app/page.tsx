@@ -1,10 +1,10 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import Image from "next/image"
 import Link from "next/link"
-import { Download, WheatIcon as Whatsapp, ChevronLeft, ChevronRight, ShoppingCart } from "lucide-react"
+import { Download, WheatIcon as Whatsapp, ChevronLeft, ChevronRight, ShoppingCart, Plus } from "lucide-react"
 import { useChickBreeds } from "@/hooks/use-chick-breeds"
 import { Skeleton } from "@/components/ui/skeleton"
 import HomeBannerSection from "@/components/home-banner-section"
@@ -12,12 +12,15 @@ import { useState } from "react"
 import { AvailabilityBadge } from "@/components/availability-badge"
 import { useBreedGallery } from "@/hooks/use-breed-gallery"
 import { useBanner } from "@/hooks/use-banner"
+import { useUpcomingChickBreeds } from "@/hooks/use-upcoming-chick-breeds"
+import { useCart } from "@/contexts/cart-context"
+import { Badge } from "@/components/ui/badge"
 
 export default function HomePage() {
-  // Use the main hook to fetch ALL breeds instead of just featured ones
   const { chickBreeds, isLoading, isError } = useChickBreeds()
   const { galleryItems, isLoading: galleryLoading, isError: galleryError } = useBreedGallery()
   const { bannerUrl, isLoading: bannerLoading } = useBanner()
+  const { addItem, setIsOpen, totalItems } = useCart()
   
   const [currentGalleryPage, setCurrentGalleryPage] = useState(1)
   const itemsPerPage = 6
@@ -26,10 +29,24 @@ export default function HomePage() {
   const startIndex = (currentGalleryPage - 1) * itemsPerPage
   const currentGalleryItems = galleryItems.slice(startIndex, startIndex + itemsPerPage)
 
+  const { upcomingBreeds, isLoading: upcomingLoading, isError: upcomingError } = useUpcomingChickBreeds()
+
+  const handleAddToCart = (e: React.MouseEvent, breed: any) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const price = Number(breed.price.replace(/[^0-9.]/g, "")) || 0
+    addItem({
+      id: breed.id,
+      name: breed.name,
+      price: price,
+      image: breed.image,
+    })
+  }
+
   return (
     <div className="flex flex-col min-h-[100dvh] bg-white text-gray-800">
       {/* Header/Navigation */}
-      <header className="container mx-auto px-4 py-4 flex justify-between items-center bg-white text-black border-b border-gray-100">
+      <header className="container mx-auto px-4 py-4 flex justify-between items-center bg-white text-black border-b border-gray-100 sticky top-0 z-40 shadow-sm">
         <Link href="/" className="text-2xl font-bold text-milais-brown">
           <Image
             src="/images/milais-poultry-logo.png"
@@ -39,41 +56,60 @@ export default function HomePage() {
             className="h-auto"
           />
         </Link>
-        <nav className="hidden md:flex items-center space-x-8 text-sm font-medium uppercase tracking-wide">
-          <Link href="/" className="text-milais-orange">
-            Shop
-          </Link>
-          <Link href="/dashboard" className="hover:text-milais-orange transition-colors">
-            Dashboard
-          </Link>
-          {/* Social Icons */}
-          <div className="flex space-x-4 ml-6 border-l pl-6 border-gray-200">
-            <a
-              href="https://www.facebook.com/milaispoultry"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
+        <div className="flex items-center gap-6">
+          <nav className="hidden md:flex items-center space-x-8 text-sm font-medium uppercase tracking-wide">
+            <Link href="/" className="text-milais-orange">
+              Shop
+            </Link>
+            <Link href="/dashboard" className="hover:text-milais-orange transition-colors">
+              Dashboard
+            </Link>
+          </nav>
+          
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="relative"
+              onClick={() => setIsOpen(true)}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-gray-600 hover:text-milais-orange transition-colors"
+              <ShoppingCart className="h-5 w-5" />
+              {totalItems > 0 && (
+                <span className="absolute -top-2 -right-2 bg-milais-orange text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                  {totalItems}
+                </span>
+              )}
+            </Button>
+
+            {/* Social Icons */}
+            <div className="hidden sm:flex space-x-4 ml-2 border-l pl-4 border-gray-200">
+              <a
+                href="https://www.facebook.com/milaispoultry"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
               >
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-              </svg>
-            </a>
-            <a href="https://wa.me/263777057838" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-              <Whatsapp className="h-5 w-5 text-gray-600 hover:text-milais-orange transition-colors" />
-            </a>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-gray-600 hover:text-milais-orange transition-colors"
+                >
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              </a>
+              <a href="https://wa.me/263777057838" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                <Whatsapp className="h-5 w-5 text-gray-600 hover:text-milais-orange transition-colors" />
+              </a>
+            </div>
           </div>
-        </nav>
+        </div>
       </header>
 
       <main className="flex-1">
@@ -138,7 +174,7 @@ export default function HomePage() {
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12">
                 {chickBreeds?.map((breed) => (
-                  <div key={breed.id} className="group relative">
+                  <div key={breed.id} className="group relative flex flex-col h-full">
                     {/* Image Container */}
                     <div className="aspect-square w-full overflow-hidden rounded-lg bg-gray-100 relative mb-4">
                       <Link href={`/breed/${breed.name.toLowerCase().replace(/\s+/g, "-")}`}>
@@ -162,7 +198,7 @@ export default function HomePage() {
                     </div>
 
                     {/* Product Info */}
-                    <div className="flex flex-col space-y-1">
+                    <div className="flex flex-col space-y-1 flex-grow">
                       <p className="text-xs text-gray-500 uppercase tracking-wide">Day Old Chicks</p>
                       <h3 className="text-base font-semibold text-gray-900 group-hover:text-milais-orange transition-colors">
                         <Link href={`/breed/${breed.name.toLowerCase().replace(/\s+/g, "-")}`}>
@@ -174,11 +210,12 @@ export default function HomePage() {
 
                     {/* Actions */}
                     <div className="mt-4">
-                      <Button asChild className="w-full bg-white hover:bg-milais-orange text-gray-900 hover:text-white border border-gray-200 shadow-sm transition-all duration-200">
-                        <a href="https://wa.me/263777057838" target="_blank" rel="noopener noreferrer">
-                          <ShoppingCart className="w-4 h-4 mr-2" />
-                          Order Now
-                        </a>
+                      <Button 
+                        onClick={(e) => handleAddToCart(e, breed)}
+                        className="w-full bg-white hover:bg-milais-orange text-gray-900 hover:text-white border border-gray-200 shadow-sm transition-all duration-200"
+                      >
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add to Cart
                       </Button>
                     </div>
                   </div>
@@ -293,6 +330,7 @@ export default function HomePage() {
       <footer className="bg-gray-900 text-gray-400 py-12 md:py-16">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center md:text-left">
+            {/* Logo and Slogan */}
             <div className="flex flex-col items-center md:items-start">
               <h3 className="text-white text-xl font-bold mb-4">Milais Poultry</h3>
               <p className="text-sm">Raising Quality from Day One</p>

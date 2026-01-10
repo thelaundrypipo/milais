@@ -5,12 +5,25 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import Image from "next/image"
 import Link from "next/link"
 import { useChickBreeds } from "@/hooks/use-chick-breeds"
-import { Download, PhoneIcon as Whatsapp } from "lucide-react"
+import { Download, PhoneIcon as Whatsapp, ShoppingCart, Plus } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AvailabilityBadge } from "@/components/availability-badge"
+import { useCart } from "@/contexts/cart-context"
 
 export default function CataloguePage() {
   const { chickBreeds, isLoading, isError } = useChickBreeds()
+  const { addItem, setIsOpen, totalItems } = useCart()
+
+  const handleAddToCart = (e: React.MouseEvent, breed: any) => {
+    e.preventDefault()
+    const price = Number(breed.price.replace(/[^0-9.]/g, "")) || 0
+    addItem({
+      id: breed.id,
+      name: breed.name,
+      price: price,
+      image: breed.image,
+    })
+  }
 
   if (isLoading) {
     return (
@@ -55,7 +68,7 @@ export default function CataloguePage() {
   return (
     <div className="flex flex-col min-h-[100dvh] bg-white text-gray-800">
       {/* Header/Navigation */}
-      <header className="container mx-auto px-4 py-4 flex justify-between items-center bg-white text-black">
+      <header className="container mx-auto px-4 py-4 flex justify-between items-center bg-white text-black sticky top-0 z-40">
         <Link href="/" className="text-2xl font-bold text-milais-brown">
           <Image
             src="/images/milais-poultry-logo.png"
@@ -65,44 +78,32 @@ export default function CataloguePage() {
             className="h-auto"
           />
         </Link>
-        <nav className="hidden md:flex items-center space-x-6">
-          <Link href="/" className="hover:text-milais-orange">
-            Home
-          </Link>
-          <Link href="/catalogue" className="hover:text-milais-orange">
-            Shop
-          </Link>
-          <Link href="/dashboard" className="hover:text-milais-orange">
-            Dashboard
-          </Link>
-          {/* Social Icons */}
-          <div className="flex space-x-4 ml-6">
-            <a
-              href="https://www.facebook.com/milaispoultry"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-6 w-6 text-milais-brown hover:text-milais-orange"
-              >
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-              </svg>
-            </a>
-            <a href="https://wa.me/263777057838" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-              <Whatsapp className="h-6 w-6 text-milais-brown hover:text-milais-orange" />
-            </a>
-          </div>
-        </nav>
+        <div className="flex items-center gap-6">
+          <nav className="hidden md:flex items-center space-x-6">
+            <Link href="/" className="hover:text-milais-orange">
+              Home
+            </Link>
+            <Link href="/catalogue" className="hover:text-milais-orange">
+              Shop
+            </Link>
+            <Link href="/dashboard" className="hover:text-milais-orange">
+              Dashboard
+            </Link>
+          </nav>
+          <Button 
+            variant="outline" 
+            size="icon" 
+            className="relative"
+            onClick={() => setIsOpen(true)}
+          >
+            <ShoppingCart className="h-5 w-5" />
+            {totalItems > 0 && (
+              <span className="absolute -top-2 -right-2 bg-milais-orange text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                {totalItems}
+              </span>
+            )}
+          </Button>
+        </div>
       </header>
 
       <main className="flex-1 py-12 px-4 md:px-8 bg-milais-cream">
@@ -134,21 +135,18 @@ export default function CataloguePage() {
                 <p className="text-gray-700 mb-4 line-clamp-2">{breed.short_description}</p>
                 <p className="text-lg font-bold text-milais-orange mb-4">{breed.price}</p>
                 <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                  <Button 
+                    className="bg-milais-orange hover:bg-milais-orange/90 text-white"
+                    onClick={(e) => handleAddToCart(e, breed)}
+                  >
+                    <Plus className="w-4 h-4 mr-2" /> Add to Cart
+                  </Button>
                   <Link href={`/breed/${breed.name.toLowerCase().replace(/\s+/g, "-")}`} passHref>
                     <Button
                       variant="outline"
                       className="border-milais-orange text-milais-orange hover:bg-milais-orange hover:text-white bg-transparent"
                     >
                       Learn More
-                    </Button>
-                  </Link>
-                  <Link href={`/breed-gallery/${breed.id}`} passHref>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="border-milais-brown text-milais-brown hover:bg-milais-brown hover:text-white bg-transparent"
-                    >
-                      View Pictures
                     </Button>
                   </Link>
                 </div>
