@@ -180,7 +180,7 @@ export default function HomePage() {
                       <Link href={`/breed/${breed.name.toLowerCase().replace(/\s+/g, "-")}`}>
                         <Image
                           src={breed.image || "/placeholder.svg?height=500&width=500&text=No Image"}
-                          alt={breed.name}
+                          alt={breed.name || "Breed image"}
                           fill
                           className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                         />
@@ -252,7 +252,7 @@ export default function HomePage() {
                     >
                       <Image
                         src={item.image_url || "/placeholder.svg"}
-                        alt={item.caption || `${item.breed_name} gallery image`}
+                        alt={item.caption || `${item.breed_name} gallery image` || "Gallery image"}
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-110"
                       />

@@ -132,7 +132,7 @@ export default function BreedDetailPage({ params }: { params: Promise<{ slug: st
           <div className="relative w-full aspect-square bg-gray-200 rounded-lg overflow-hidden">
             <Image
               src={breed.image || "/placeholder.svg?height=400&width=400&text=No Image"}
-              alt={breed.name}
+              alt={breed.name || "Breed image"}
               fill
               className="object-cover"
             />

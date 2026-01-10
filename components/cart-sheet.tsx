@@ -142,7 +142,7 @@ export function CartSheet() {
                         >
                           <Image
                             src={item.image || "/placeholder.svg"}
-                            alt={item.name}
+                            alt={item.name || "Product image"}
                             fill
                             className="object-cover"
                           />
