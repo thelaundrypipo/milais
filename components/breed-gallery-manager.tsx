@@ -203,23 +203,34 @@ export function BreedGalleryManager({ breedId, breedName }: BreedGalleryManagerP
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          Gallery Management - {breedName}
-          <span className="text-sm font-normal text-muted-foreground">({images.length} images)</span>
+          {breedName} Gallery
+          <span className="text-sm font-normal text-muted-foreground ml-2">({images.length} images)</span>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-8">
         {/* Upload Section */}
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 bg-gray-50/50">
           <div className="text-center">
-            <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+            <div className="flex justify-center mb-4">
+              <div className="bg-white p-3 rounded-full shadow-sm">
+                <Upload className="h-6 w-6 text-gray-400" />
+              </div>
+            </div>
             <h3 className="text-lg font-medium mb-2">Add New Images</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Upload multiple images for the {breedName} breed gallery
+              Upload multiple images to the {breedName} gallery
             </p>
 
-            <div className="space-y-4">
-              {/* Multiple file input */}
-              <div>
+            <div className="space-y-4 max-w-md mx-auto">
+              <div className="flex flex-col gap-3">
+                <Button
+                  onClick={() => document.getElementById("multiple-upload")?.click()}
+                  disabled={uploading}
+                  className="w-full"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Select Images
+                </Button>
                 <input
                   type="file"
                   multiple
@@ -229,100 +240,91 @@ export function BreedGalleryManager({ breedId, breedName }: BreedGalleryManagerP
                   id="multiple-upload"
                   disabled={uploading}
                 />
-                <Button
-                  onClick={() => document.getElementById("multiple-upload")?.click()}
-                  disabled={uploading}
-                  className="mr-2"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Select Multiple Images
-                </Button>
+                
+                <div className="text-center text-xs text-muted-foreground my-1">- OR -</div>
 
-                <span className="text-sm text-muted-foreground">or</span>
+                {/* Single upload component wrapper */}
+                <div className="mx-auto w-full">
+                  <SupabaseImageUploader
+                    onImageSelect={handleImageUpload}
+                    folder={`breed-gallery/${breedId}`}
+                    disabled={uploading}
+                    label="Upload & Crop Single Image"
+                  />
+                </div>
               </div>
-
-              {/* Single upload with cropping */}
-              <SupabaseImageUploader
-                onImageSelect={handleImageUpload}
-                folder={`breed-gallery/${breedId}`}
-                disabled={uploading}
-              />
             </div>
 
             {uploading && (
-              <div className="mt-4">
-                <Progress value={uploadProgress} className="w-full" />
-                <p className="text-sm text-muted-foreground mt-2">Uploading images... {Math.round(uploadProgress)}%</p>
+              <div className="mt-6 max-w-md mx-auto">
+                <Progress value={uploadProgress} className="w-full h-2" />
+                <p className="text-xs text-muted-foreground mt-2 text-center">Uploading... {Math.round(uploadProgress)}%</p>
               </div>
             )}
           </div>
         </div>
 
         {stagedImages.length > 0 && (
-          <div className="border border-blue-200 bg-blue-50 rounded-lg p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-medium text-blue-900">Staged Images ({stagedImages.length})</h3>
-              <div className="space-x-2">
-                <Button onClick={saveAllStagedImages} disabled={saving} className="bg-blue-600 hover:bg-blue-700">
+          <div className="border border-blue-200 bg-blue-50/50 rounded-lg p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+              <div>
+                <h3 className="text-lg font-medium text-blue-900">New Uploads ({stagedImages.length})</h3>
+                <p className="text-sm text-blue-700">Review and save these images to your gallery.</p>
+              </div>
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Button onClick={saveAllStagedImages} disabled={saving} className="bg-blue-600 hover:bg-blue-700 flex-1 sm:flex-none">
                   <Save className="h-4 w-4 mr-2" />
-                  {saving ? "Saving..." : "Save All to Gallery"}
+                  {saving ? "Saving..." : "Save All"}
                 </Button>
-                <Button variant="outline" onClick={() => setStagedImages([])} disabled={saving}>
-                  Clear All
+                <Button variant="outline" onClick={() => setStagedImages([])} disabled={saving} className="flex-1 sm:flex-none">
+                  Discard
                 </Button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {stagedImages.map((stagedImage) => (
-                <Card key={stagedImage.tempId} className="overflow-hidden border-blue-200">
-                  <div className="relative aspect-square">
+                <div key={stagedImage.tempId} className="group bg-white rounded-lg overflow-hidden shadow-sm border border-blue-100">
+                  <div className="relative aspect-[4/3]">
                     <img
                       src={stagedImage.imageUrl || "/placeholder.svg"}
                       alt="Staged image"
                       className="w-full h-full object-cover"
                     />
                     {stagedImage.isRepresentative && (
-                      <div className="absolute top-2 right-2 bg-yellow-500 text-white p-1 rounded-full">
-                        <Star className="h-4 w-4" />
+                      <div className="absolute top-2 right-2 bg-yellow-500 text-white p-1 rounded-full shadow-md">
+                        <Star className="h-3 w-3 fill-current" />
                       </div>
                     )}
+                    <button 
+                      onClick={() => removeStagedImage(stagedImage.tempId)}
+                      className="absolute top-2 left-2 bg-white/90 text-red-600 p-1.5 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
                   </div>
-                  <CardContent className="p-3 space-y-3">
-                    <div>
-                      <Label htmlFor={`staged-caption-${stagedImage.tempId}`} className="text-xs">
-                        Caption
+                  <div className="p-3 space-y-3">
+                    <Textarea
+                      value={stagedImage.caption}
+                      onChange={(e) => updateStagedImage(stagedImage.tempId, { caption: e.target.value })}
+                      placeholder="Add caption..."
+                      className="text-xs min-h-[60px] resize-none"
+                    />
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor={`staged-rep-${stagedImage.tempId}`} className="text-xs text-gray-600 cursor-pointer">
+                        Set as Main
                       </Label>
-                      <Textarea
-                        id={`staged-caption-${stagedImage.tempId}`}
-                        value={stagedImage.caption}
-                        onChange={(e) => updateStagedImage(stagedImage.tempId, { caption: e.target.value })}
-                        placeholder="Add a caption..."
-                        className="mt-1 text-sm"
-                        rows={2}
+                      <Switch
+                        id={`staged-rep-${stagedImage.tempId}`}
+                        checked={stagedImage.isRepresentative}
+                        onCheckedChange={(checked) =>
+                          updateStagedImage(stagedImage.tempId, { isRepresentative: checked })
+                        }
+                        className="scale-75 origin-right"
                       />
                     </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <Switch
-                          id={`staged-representative-${stagedImage.tempId}`}
-                          checked={stagedImage.isRepresentative}
-                          onCheckedChange={(checked) =>
-                            updateStagedImage(stagedImage.tempId, { isRepresentative: checked })
-                          }
-                        />
-                        <Label htmlFor={`staged-representative-${stagedImage.tempId}`} className="text-xs">
-                          Representative
-                        </Label>
-                      </div>
-
-                      <Button variant="destructive" size="sm" onClick={() => removeStagedImage(stagedImage.tempId)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
@@ -331,60 +333,68 @@ export function BreedGalleryManager({ breedId, breedName }: BreedGalleryManagerP
         {/* Existing Images Grid */}
         {images.length > 0 ? (
           <div>
-            <h3 className="text-lg font-medium mb-4">Current Gallery Images</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {images.map((image) => (
-                <Card key={image.id} className="overflow-hidden">
-                  <div className="relative aspect-square">
+                <div key={image.id} className="group bg-white rounded-lg overflow-hidden border shadow-sm hover:shadow-md transition-shadow">
+                  <div className="relative aspect-[4/3]">
                     <img
                       src={image.image_url || "/placeholder.svg"}
                       alt={image.caption || "Gallery image"}
                       className="w-full h-full object-cover"
                     />
                     {image.is_representative && (
-                      <div className="absolute top-2 right-2 bg-yellow-500 text-white p-1 rounded-full">
-                        <Star className="h-4 w-4" />
+                      <div className="absolute top-2 right-2 bg-yellow-500 text-white p-1.5 rounded-full shadow-md z-10">
+                        <Star className="h-3.5 w-3.5 fill-current" />
                       </div>
                     )}
+                    
+                    {/* Hover Overlay Actions */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
+                    
+                    <button
+                      onClick={() => deleteImage(image.id)}
+                      className="absolute top-2 left-2 bg-white/90 text-red-600 p-1.5 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50 z-10"
+                      title="Delete Image"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
-                  <CardContent className="p-4 space-y-4">
-                    <div>
-                      <Label htmlFor={`caption-${image.id}`}>Caption</Label>
-                      <Textarea
-                        id={`caption-${image.id}`}
-                        value={image.caption || ""}
-                        onChange={(e) => updateImage(image.id, { caption: e.target.value })}
-                        placeholder="Add a caption..."
-                        className="mt-1"
-                        rows={2}
+                  
+                  <div className="p-3 space-y-3">
+                    <Textarea
+                      value={image.caption || ""}
+                      onChange={(e) => updateImage(image.id, { caption: e.target.value })}
+                      placeholder="Add caption..."
+                      className="text-xs min-h-[2.5rem] resize-none border-gray-200 focus:border-blue-300"
+                      rows={2}
+                    />
+                    
+                    <div className="flex items-center justify-between pt-1 border-t border-gray-100">
+                      <Label htmlFor={`rep-${image.id}`} className="text-xs text-gray-500 font-normal cursor-pointer">
+                        Main Image
+                      </Label>
+                      <Switch
+                        id={`rep-${image.id}`}
+                        checked={image.is_representative}
+                        onCheckedChange={(checked) => updateImage(image.id, { is_representative: checked })}
+                        className="scale-75 origin-right"
                       />
                     </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <Switch
-                          id={`representative-${image.id}`}
-                          checked={image.is_representative}
-                          onCheckedChange={(checked) => updateImage(image.id, { is_representative: checked })}
-                        />
-                        <Label htmlFor={`representative-${image.id}`} className="text-sm">
-                          Gallery Representative
-                        </Label>
-                      </div>
-
-                      <Button variant="destructive" size="sm" onClick={() => deleteImage(image.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         ) : (
-          <div className="text-center py-8 text-muted-foreground">
-            No images uploaded yet. Add some images to get started!
-          </div>
+          !loading && stagedImages.length === 0 && (
+            <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed">
+              <div className="mx-auto bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                <ImageIcon className="h-8 w-8 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-medium text-gray-900">Gallery is Empty</h3>
+              <p className="text-gray-500 mt-1">Upload images above to get started.</p>
+            </div>
+          )
         )}
       </CardContent>
     </Card>
