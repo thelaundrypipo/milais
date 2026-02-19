@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   description:
     "Premium quality day-old chicks and poultry breeds. Specializing in pure breeds with excellent genetics for optimal growth and production.",
   keywords: "poultry, chicks, day-old chicks, pure breeds, chickens, farming, Zimbabwe, Westgate",
+    generator: 'v0.app'
 }
 
 export default function RootLayout({
